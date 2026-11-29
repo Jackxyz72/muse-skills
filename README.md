@@ -9,6 +9,7 @@ Setiap skill ada di folder `skills/<nama-skill>/` dengan file utama `SKILL.md`.
 ## Connector pendamping
 
 - **[Xingchi](connectors/custom.xingchi/)** — connector + panduan instal buat memasang Xingchi (relay API gratis komunitas linux.do, model `gpt-6.1-sol` / `gpt-6-astra`) sebagai pendamping / otak kedua Muse, termasuk jalur Codex CLI yang terbukti jalan. Syarat utamanya: akun Xingchi + API key sendiri (key tidak disediakan di repo ini).
+- **[dl / Autopilot (DeepSeek)](connectors/custom.dl/)** — panduan instal buat memasang dl (Directionally Local) + Autopilot sebagai pendamping / "otak DeepSeek" Muse: free tier 50 juta token/minggu tanpa kartu (login GitHub), model default `deepseek/deepseek-v4.1-flash-1017`. Termasuk link undangan @Jackxyz72 — yang daftar lewat link itu dan @Jackxyz72 sama-sama dapat bonus +10 juta token/minggu.
 
 ## Cara pasang
 
