@@ -1,4 +1,4 @@
-# Scrapling — Web Scraping Anti-Bot buat Muse
+# Scrapling — Web Scraping Anti-Bot/Cloudflare buat Muse
 
 Panduan memasang **Scrapling** (framework scraping anti-bot, [D4Vinci/Scrapling](https://github.com/D4Vinci/Scrapling)) sebagai perkakas Muse di VM-nya sendiri: `StealthyFetcher`-nya (Chromium patchright yang di-stealth) bisa mengambil halaman yang menolak browser biasa — halaman ber-JavaScript, sebagian gerbang anti-bot/Cloudflare ringan, dsb. Gratis 100%, lokal, tanpa API key, tanpa kartu.
 
