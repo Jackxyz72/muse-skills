@@ -67,6 +67,20 @@ The first preview with `simulationCode 000000000` is executed once; others are i
    - Logs: `runs/<stamp>_<label>.log` (WIB + T+ offsets), preview/exec/receipt JSON beside it. `./fastmint.sh logs` tails the latest.
 4. **Report:** tx hash, status, BscScan link, the TIMELINE line, what was received (re-run recon or read the getters), and the log path. If it stopped: the decoded revert and what it means.
 
+## Researched tuning — claim mode & FCFS arming (locked in; do not revert)
+
+These settings were proven in production (PXIO recurring claims + AGC/GOAT/MALTA/ONLYAI fires, Nov–Dec 2026) and the user ordered them locked in permanently. They deliberately override fire.js defaults.
+
+1. **`--interval 2000` is MANDATORY for every fire at an already-open mint/claim.** Root cause, proven by a controlled A/B test on 2026-11-22: the default 100 ms eth_call spin (~60 calls/s through this VM's egress proxy) floods the proxy until fire.js's own Binance preview call chokes — the preview hangs the full 90 s / NETWORK_ERROR "other side closed", while the identical preview outside the spin passes in ~1.5 s. With `--interval 2000` the preview passes in ~1.7 s, and five live targets all fired successfully the same day with this fix. Exception: FCFS arming with `--start` may keep a tight spin — T-0 precision needs it.
+2. **Narrow RPC pool, always:** `FASTMINT_RPCS="https://bsc-dataseed.binance.org,https://rpc-bsc.48.club,https://bsc-dataseed.bnbchain.org"`. The full default pool causes precheck AbortError ~4 s in.
+3. **Claim mode for already-open targets:** standard mode, NO `--once`, `--timeout` 600–900, exactly one broadcast (the fire.js file lock enforces it). Correction from live observation (2026-11-18): on a preview-error class failure fire.js STOPS after preview #1 — the internal `--maxPreviews` retry does NOT run for that failure class. A stalled preview therefore means one effective knock per run; retries must come from a NEW run/cron after a gap, never from internal retry.
+   ```bash
+   cd ~/workspace/fastmint && FASTMINT_RPCS="https://bsc-dataseed.binance.org,https://rpc-bsc.48.club,https://bsc-dataseed.bnbchain.org" node fire.js --to <CONTRACT> --data <DATA> --value 0 --label <LABEL> --interval 2000 --timeout 900
+   ```
+4. **Lock-file rule for recurring claims:** a successful claim leaves `runs/lock_<hash>.json` with identical calldata, and the next cycle STOPs at that lock before preview. After verifying fresh on-chain accrued (new startTs), delete the previous cycle's lock, then fire.
+5. **Carrier:** always fire from a background exec or cron run, never from a chat-session exec — an incoming user message aborts a chat-session run (proven twice, 2026-11-18). For FCFS at a fixed T: never rely on a long-lived background fire.js process — this VM is replaced without warning and kills every background process (Sidecoin miss, 2026-11-11). Arm instead from two runonce crons: a checks-only guard at T-15 min and an arm+fire+report run at T-2 min. Full template: `FCFS_ARMING_TEMPLATE.md` in this folder. Start time = the on-chain start getter in HH:MM:SS, never the site's rounded minute.
+6. **baw disappears on VM replacement** — check for it and reinstall `npm i -g @binance/agentic-wallet` before firing. Never run `baw auth signin`; the user signs in from the Binance App.
+
 ## Troubleshooting
 - **UNCONNECTED / session error / SSL_ERROR mid-fire:** stop. Tell the user. Only on their OK run `baw auth signin --json`, then `auth verify --qrCodeId <id>` after they approve in the Binance App.
 - **Developer Mode off/expired (351802/351804):** user enables it in the Binance App, then re-run.
